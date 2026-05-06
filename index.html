@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentación</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Manrope', sans-serif; background: #0a0a0a; overflow: hidden; height: 100vh; }
+
+    .slide-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .slide {
+      position: absolute;
+      width: min(1100px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background-image: url('https://z-cdn-media.chatglm.cn/files/6df9748a-f8ff-4eb2-b7a5-4db0746014b2.png?auth_key=1878094416-0faf4a10364e440cbcdcd51819518277-0-fe07bd13d5b38031c5e16a61b40fa14e');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 80px rgba(59,130,246,0.08);
+      padding: 48px 56px;
+      opacity: 0;
+      transform: translateX(60px) scale(0.97);
+      transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .slide::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      z-index: 0;
+    }
+
+    .slide > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: all;
+    }
+
+    .slide::-webkit-scrollbar { width: 5px; }
+    .slide::-webkit-scrollbar-track { background: transparent; }
+    .slide::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 99px; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); filter: blur(3px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    .slide-number {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 6px;
+      animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .slide-title {
+      font-size: clamp(22px, 3.5vw, 32px);
+      font-weight: 600;
+      line-height: 1.15;
+      color: #ffffff;
+      letter-spacing: -0.025em;
+      margin-bottom: 20px;
+      animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+    }
+
+    .slide-content {
+      font-size: 14.5px;
+      font-weight: 400;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.85);
+      animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+    }
+
+    .slide-content p { margin-bottom: 10px; }
+
+    .role-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      transition: all 0.3s ease;
+    }
+    .role-card:last-child { margin-bottom: 0; }
+    .role-card:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(96,165,250,0.3);
+      box-shadow: 0 4px 20px rgba(59,130,246,0.1);
+      transform: translateY(-1px);
+    }
+    .role-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: #60a5fa;
+      margin-bottom: 2px;
+    }
+    .role-desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.55;
+    }
+
+    .nav-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15,15,15,0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 99px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+
+    .nav-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.1); color: #ffffff; }
+    .nav-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+    .nav-btn:disabled:hover { background: transparent; color: rgba(255,255,255,0.6); }
+
+    .dots-container { display: flex; gap: 6px; align-items: center; }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+      border: none;
+    }
+    .dot.active {
+      width: 28px;
+      border-radius: 99px;
+      background: linear-gradient(to right, #3b82f6, #2563eb);
+      box-shadow: 0 0 10px rgba(59,130,246,0.4);
+    }
+
+    .slide-counter {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.5);
+      min-width: 36px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(to right, #3b82f6, #60a5fa);
+      z-index: 20;
+      transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      border-radius: 0 2px 2px 0;
+      box-shadow: 0 0 12px rgba(59,130,246,0.5);
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 16px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15,15,15,0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 99px;
+      padding: 6px 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .top-bar-logo {
+      width: 20px; height: 20px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #1e3a5f, #3b82f6);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .top-bar-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.8);
+      letter-spacing: -0.01em;
+    }
+
+    .kb-hint {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 1;
+      transition: opacity 1s ease 3s;
+      pointer-events: none;
+    }
+    .kb-hint.hide { opacity: 0; }
+    .kb-key {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.4);
+    }
+
+    @media (max-width: 640px) {
+      .slide { padding: 28px 20px; }
+      .slide-title { font-size: 20px; margin-bottom: 14px; }
+      .role-card { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar" id="progressBar" style="width: 10%"></div>
+
+  <div class="top-bar">
+    <div class="top-bar-logo">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </div>
+    <span class="top-bar-text">Presentación</span>
+  </div>
+
+  <div class="slide-container">
+
+    <!-- 1 -->
+    <div class="slide active" data-slide="0">
+      <div class="slide-number">01 / 10</div>
+      <h2 class="slide-title">Didáctica como disciplina</h2>
+      <div class="slide-content">
+        <p>en el video se ve que la didáctica como una disciplina porque está atiende varias disciplinas</p>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="slide" data-slide="1">
+      <div class="slide-number">02 / 10</div>
+      <h2 class="slide-title">Problemáticas detectadas</h2>
+      <div class="slide-content">
+        <p>se detectaron distintos problemas en el video y se propuso un proyecto en consecuencia. Ejemplo el proyecto Apoyo escolar: las problemáticas eran que las tareas eran muy difíciles y los tutores no podían brindarle apoyo al alumno por carecía de los conocimientos específicos. Otra problemática eran conflictos en los vínculos en los que se propuso un proyecto de mediadores.</p>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="slide" data-slide="2">
+      <div class="slide-number">03 / 10</div>
+      <h2 class="slide-title">Mejora la enseñanza</h2>
+      <div class="slide-content">
+        <p>las estrategias de tener un aula por materia que tengan métodos y recursos que hagan que el aprendizaje sea más efectivo</p>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="slide" data-slide="3">
+      <div class="slide-number">04 / 10</div>
+      <h2 class="slide-title">Roles y funciones de los perfiles educativos</h2>
+      <div class="slide-content">
+        <div class="role-card">
+          <div class="role-name">Directivos / Coordinadores</div>
+          <div class="role-desc">Se encargan del diseño de la estructura (horarios, aulas), del seguimiento estadistico mensual y de la comunicacion con las familias cuando hay inasistencias</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">Docentes / Jefes de departamento</div>
+          <div class="role-desc">Deben apropiarse del aula, planificar adecuadamente segun el tiempo que se les asigna, y los asumen un rol de "contencion" en las horas de apoyo.</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">Preceptores</div>
+          <div class="role-desc">Actuan como puente entre la realidad del alumno en casa y el docente (leen la carpeta, ven la tarea y le avisan al profe si la consigna fue incomprensible)</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">Alumnos (Mediadores)</div>
+          <div class="role-desc">Cumplen un rol de pares resolutivos. Manejan conflictos sin adultos, llenan planillas y hacen seguimiento de los acuerdos</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">Alumnos (Delegados)</div>
+          <div class="role-desc">Rol organizativo de lo ludico (recreos) enfocado en la integracion.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="slide" data-slide="4">
+      <div class="slide-number">05 / 10</div>
+      <h2 class="slide-title">Marcos referenciales: aportes de las teorias</h2>
+      <div class="slide-content">
+        <p>No se mencionan teorias pedagogicas explicitas (no se nombra a ningun autor). Sin embargo, se aplican marcos de forma implicita:</p>
+        <div class="role-card">
+          <div class="role-name">Gestion institucional</div>
+          <div class="role-desc">El diseño del "aula por asignatura"se basa en la teoria de que el espacio condiciona el aprendizaje.</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">Pedagogia de mediacion</div>
+          <div class="role-desc">Aplican un modelo de "resolucion de conflictos entre pares" derivado de un curso de Nacion</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">Teoria de la autonomia</div>
+          <div class="role-desc">Se aplica la premisa de que la autonomia (ir a ciertas clases libremente) se aprende ejerciendola, aunque reconocen sus limites y riesgos.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="slide" data-slide="5">
+      <div class="slide-number">06 / 10</div>
+      <h2 class="slide-title">Contexto</h2>
+      <div class="slide-content">
+        <p>Es un contexto de vulnerabilidad social y geografica en Villa La Angostura (Neuquen). La escuela funciona como el principal (o unico) proveedor de recursos materiales para el estudio. Ademas, es una escuela de gestion compleja con tres turnos (mañana, tarde y noche para adultos). Hay una burocracia institucional fuerte (la "titularizacion" de los docentes obliga a modificar los horarios ya armados)</p>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="slide" data-slide="6">
+      <div class="slide-number">07 / 10</div>
+      <h2 class="slide-title">Compromiso docente</h2>
+      <div class="slide-content">
+        <p>Se muestra de dos maneras:</p>
+        <div class="role-card">
+          <div class="role-name">Alto compromiso institucional</div>
+          <div class="role-desc">Docentes que se quedan en sus aulas, jefes de departamento que dan horas extra de apoyo y directivos que realizan seguimientos mensuales rigurosos.</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">Area de mejora (desafio)</div>
+          <div class="role-desc">El video es critico con aquellos docentes que no planifican, reconociendo que sin compromiso en la planificacion, las innovaciones estructurales (como el bloque de 3 horas) fracasan.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="slide" data-slide="7">
+      <div class="slide-number">08 / 10</div>
+      <h2 class="slide-title">Caracteristicas del proceso de enseñanza y aprendizaje</h2>
+      <div class="slide-content">
+        <p>Se reconoce que el aprendizaje requiere tiempos estructurados (apertura, desarrollo y cierre)</p>
+        <p>Se reconoce que el aprendizaje no es solo evaluar (critica a la mesa de examen tradicional) sino un proceso de reaprender</p>
+        <p>Se entiende el aprendizaje como un proceso social y situado (los chicos aprender a convivir, a mediar, a organizarse en delegaciones y el profesor interviene cuando la tarea no se puede hacer en el contexto del hogar)</p>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="slide" data-slide="8">
+      <div class="slide-number">09 / 10</div>
+      <h2 class="slide-title">Buena enseñanza</h2>
+      <div class="slide-content">
+        <p>Segun el video, la buena enseñanza se asocia a:</p>
+        <div class="role-card">
+          <div class="role-desc">Tener el aula equipada (microscopios, reactivos, proyectores) para que el proceso se desarrolle "de la manera mas plena posible".</div>
+        </div>
+        <div class="role-card">
+          <div class="role-desc">Tener claridad en las consignas (que la tarea enviada a casa sea comprensible y factible con los recursos del alumno)</div>
+        </div>
+        <div class="role-card">
+          <div class="role-desc">Saber gestionar el tiempo de clase (evitar el "tiempo perdido")</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="slide" data-slide="9">
+      <div class="slide-number">10 / 10</div>
+      <h2 class="slide-title">Enseñanza comprensiva</h2>
+      <div class="slide-content">
+        <p>Se aborda de manera muy practica desde dos angulos:</p>
+        <div class="role-card">
+          <div class="role-name">Comprension de consignas</div>
+          <div class="role-desc">Se genera un circuito (preceptores - profesores) para detectar cuando el alumno "no entendio ni por donde empezar" una tarea, corrigiendo la incomunicacion.</div>
+        </div>
+        <div class="role-card">
+          <div class="role-name">Comprension de contenidos (Reaprender)</div>
+          <div class="role-desc">Se elimina la logica de "aprueba o desaprueba" en un examen final y se reemplaza por la logica de "recursar como alumno regular" para que el chico tenga tenga la oportunidad real de comprender los temas que le faltaon el año anterior.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="kb-hint" id="kbHint">
+    Usá <span class="kb-key">←</span> <span class="kb-key">→</span> para navegar
+  </div>
+
+  <nav class="nav-bar">
+    <button class="nav-btn" id="prevBtn" disabled aria-label="Anterior">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="dots-container" id="dotsContainer"></div>
+    <span class="slide-counter" id="slideCounter">1/10</span>
+    <button class="nav-btn" id="nextBtn" aria-label="Siguiente">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </nav>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+    let isAnimating = false;
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    const kbHint = document.getElementById('kbHint');
+
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('button');
+      dot.classList.add('dot');
+      if (i === 0) dot.classList.add('active');
+      dot.setAttribute('aria-label', `Diapositiva ${i + 1}`);
+      dot.addEventListener('click', () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    }
+
+    function updateUI() {
+      const dots = dotsContainer.querySelectorAll('.dot');
+      dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+      slideCounter.textContent = `${currentSlide + 1}/${totalSlides}`;
+      progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === totalSlides - 1;
+    }
+
+    function goToSlide(index) {
+      if (isAnimating || index === currentSlide || index < 0 || index >= totalSlides) return;
+      isAnimating = true;
+
+      const direction = index > currentSlide ? 1 : -1;
+      const oldSlide = slides[currentSlide];
+      const newSlide = slides[index];
+
+      newSlide.scrollTop = 0;
+
+      oldSlide.classList.remove('active');
+      oldSlide.style.transform = direction > 0 ? 'translateX(-60px) scale(0.97)' : 'translateX(60px) scale(0.97)';
+      oldSlide.style.opacity = '0';
+
+      newSlide.style.transform = direction > 0 ? 'translateX(60px) scale(0.97)' : 'translateX(-60px) scale(0.97)';
+      newSlide.style.opacity = '0';
+      void newSlide.offsetWidth;
+
+      newSlide.classList.add('active');
+      newSlide.style.transform = '';
+      newSlide.style.opacity = '';
+
+      currentSlide = index;
+      updateUI();
+
+      const animElements = newSlide.querySelectorAll('.slide-number, .slide-title, .slide-content');
+      animElements.forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+
+      setTimeout(() => {
+        oldSlide.style.transform = '';
+        oldSlide.style.opacity = '';
+        isAnimating = false;
+      }, 600);
+    }
+
+    prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(totalSlides - 1);
+      }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 60) {
+        if (diff > 0) goToSlide(currentSlide + 1);
+        else goToSlide(currentSlide - 1);
+      }
+    }, { passive: true });
+
+    setTimeout(() => { kbHint.classList.add('hide'); }, 100);
+    updateUI();
+  </script>
+</body>
+</html>
